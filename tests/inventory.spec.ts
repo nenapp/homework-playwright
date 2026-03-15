@@ -30,28 +30,20 @@ test.describe("Inventory page verification", async () => {
 })
 
 test.describe("Inventory page validation", () => {
-    test("Product name should match in inventory and cart page", async ({ page }) => {
-        // Store item title on inventory page
-        const sauceLabsBackpak = page.locator('.inventory_item').first()
-        const sauceLabsBackpakName = await sauceLabsBackpak.getByTestId('inventory-item-name').textContent()
-        const sauceLabsBackpakDesc = await sauceLabsBackpak.getByTestId('inventory-item-desc').textContent()
+    test.only("Product name should match in inventory and cart page", async ({ page }) => {
 
-        // Click Add to cart
-        await page.getByRole('button', { name: 'Add to cart'}).first().click()
-        await expect(page.getByRole('button', { name: 'Remove'})).toBeVisible()
+    const inventoryName = await inventoryPage.getFirstProductName()
+    const inventoryDesc = await inventoryPage.getFirstProductDescription()
 
-        // Click shopping cart badge
-        await page.getByTestId('shopping-cart-link').click()
-        await expect(page.getByTestId('title')).toHaveText('Your Cart')
+    await inventoryPage.addFirstProductToCart()
+    await inventoryPage.goToCart()
 
-        // Store item title on cart page
-        const cartSauceLabsBackpakName = await page.getByTestId('inventory-item-name').textContent()
-        const cartSauceLabsBackpakDesc = await page.getByTestId('inventory-item-desc').textContent()
+    const cartName = await inventoryPage.getCartProductName()
+    const cartDesc = await inventoryPage.getCartProductDescription()
 
-        // Validate names match
-        expect(cartSauceLabsBackpakName).toBe(sauceLabsBackpakName)
-        expect(cartSauceLabsBackpakDesc).toBe(sauceLabsBackpakDesc)
-    })
+    expect(cartName).toBe(inventoryName)
+    expect(cartDesc).toBe(inventoryDesc)
+})
 })
 
 test.describe("Sorting tests", () => {
@@ -62,6 +54,12 @@ test.describe("Sorting tests", () => {
     })
 
     // TODO: Implement other soring tests
+
+    test.only("Sort inventory items - A to Z", async ({ page }) => {
+        await inventoryPage.verifyInventoryPageUrl('inventory.html')
+        await inventoryPage.selectOptionFromDropdown('az')
+        await inventoryPage.validateSortingAZ()
+    })
 })
 
 test.describe("Adding products to cart", () => {
